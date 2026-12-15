@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Kubernetes homework</title>
+</head>
+<body>
+  <h1>Kubernetes homework</h1>
+  <button onclick="call('/api/message')">Get message</button>
+  <button onclick="call('/api/info')">Get backend info</button>
+  <button onclick="call('/api/compute?seconds=5')">Run computation</button>
+  <pre id="output"></pre>
+  <script>
+    function call(url) {
+      var output = document.getElementById('output');
+      output.textContent = 'Loading...';
+      fetch(url)
+        .then(function (response) { return response.text(); })
+        .then(function (text) { output.textContent = text; })
+        .catch(function (error) { output.textContent = error; });
+    }
+  </script>
+</body>
+</html>

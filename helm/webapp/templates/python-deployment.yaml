@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: python-backend
+  namespace: {{ .Release.Namespace }}
+spec:
+  {{- $existing := lookup "apps/v1" "Deployment" .Release.Namespace "python-backend" }}
+  {{- if $existing }}
+  replicas: {{ $existing.spec.replicas }}
+  {{- else }}
+  replicas: {{ .Values.python.replicas }}
+  {{- end }}
+  selector:
+    matchLabels:
+      app: python-backend
+  template:
+    metadata:
+      labels:
+        app: python-backend
+    spec:
+      containers:
+        - name: python-backend
+          image: "{{ .Values.python.image.repository }}:{{ .Values.python.image.tag }}"
+          imagePullPolicy: {{ .Values.python.image.pullPolicy }}
+          env:
+            - name: APP_MODE
+              value: "server"
+          ports:
+            - containerPort: 5000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            timeoutSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 5000
+            timeoutSeconds: 5
+          resources:
+            {{- toYaml .Values.python.resources | nindent 12 }}
